@@ -118,9 +118,10 @@
     gap: 16px;
     animation: pop 0.4s var(--spring);
   }
+  /* A fixed height, whatever the poster, so stepping between posters never resizes it. */
   .card {
     grid-area: card;
-    max-height: calc(100dvh - 32px);
+    height: min(900px, 100dvh - 32px);
     border-radius: 26px;
     background: var(--card);
     box-shadow: var(--shadow-lift);
@@ -176,7 +177,7 @@
       gap: 12px;
     }
     .card {
-      max-height: calc(100dvh - 32px - 12px - 52px);
+      height: calc(100dvh - 32px - 12px - 52px);
     }
   }
 

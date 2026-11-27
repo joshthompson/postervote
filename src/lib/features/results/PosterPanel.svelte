@@ -2,8 +2,8 @@
   import type { Snippet } from 'svelte';
   import PixelText from '$lib/components/pixel/PixelText.svelte';
   import IconButton from '$lib/components/ui/IconButton.svelte';
-  import Loader from '$lib/components/ui/Loader.svelte';
   import Meter from '$lib/components/ui/Meter.svelte';
+  import { isArchived } from '$lib/features/collections/archives.svelte';
   import { usePosterDetail } from '$lib/features/collections/data.svelte';
   import ShareButton from '$lib/features/share/ShareButton.svelte';
   import type { ShareOutcome } from '$lib/features/share/share.svelte';
@@ -19,7 +19,8 @@
   // else, and its record against each poster it has met. The rankings' modal passes `onclose` for
   // a close button and `shareHref` (the poster's page) for a share button in the corner, whose
   // shares `onshare` hears. The poster's own page has neither: its title is the page's heading,
-  // with `links` under it.
+  // with `links` under it. While its detail loads, grey rows hold the sections' places; a poster
+  // with no votes (from the group shown) says so instead.
 
   let {
     poster,
@@ -51,14 +52,11 @@
   const detail = $derived({ data: query.data && hydrate(query.data, posterById) });
 
   const rate = (r: { wins: number; losses: number }) => (r.wins + r.losses ? r.wins / (r.wins + r.losses) : null);
-  const groups = $derived(
-    detail.data
-      ? [
-          { label: t.designers, rate: rate(detail.data.designers) },
-          { label: t.others, rate: rate(detail.data.others) }
-        ]
-      : []
-  );
+  // Named before the detail loads, so its placeholder rows can show them.
+  const groups = $derived([
+    { label: t.designers, rate: detail.data ? rate(detail.data.designers) : null },
+    { label: t.others, rate: detail.data ? rate(detail.data.others) : null }
+  ]);
 </script>
 
 <div class="panel">
@@ -103,8 +101,40 @@
       </div>
     </dl>
 
-    {#if !detail.data}
-      <div class="loading"><Loader /></div>
+    {#if !poster.matches}
+      <div class="no-votes">
+        <p class="no-votes-title">
+          {isArchived(collection) ? t.noVotesArchived(segment) : t.noVotesSegment(segment)}
+        </p>
+        {#if !isArchived(collection)}<p>{t.detail.emptyHint}</p>{/if}
+      </div>
+    {:else if !detail.data}
+      <div class="placeholders" aria-busy="true">
+        <section>
+          <h3>{t.detail.byGroup}</h3>
+          <ul class="groups">
+            {#each groups as g (g.label)}
+              <li>
+                <span class="group">{g.label}</span>
+                <Meter value={0} />
+                <span class="bar figure-bar"></span>
+              </li>
+            {/each}
+          </ul>
+        </section>
+        <section>
+          <h3>{t.detail.headToHead}</h3>
+          <ul class="opponents">
+            {#each { length: Math.min(SHOWN_OPPONENTS, poster.matches) }, i (i)}
+              <li>
+                <span class="bar thumb"></span>
+                <span class="bar title-bar" style:width="{55 + ((i * 37) % 35)}%"></span>
+                <span class="bar score-bar"></span>
+              </li>
+            {/each}
+          </ul>
+        </section>
+      </div>
     {:else}
       <section>
         <h3>{t.detail.byGroup}</h3>
@@ -346,8 +376,64 @@
     color: var(--muted);
     font-size: 14px;
   }
-  .loading {
-    padding: 24px 0;
+
+  /* Hold the loaded sections' places, at their size, so nothing jumps when they arrive. */
+  .placeholders {
+    display: grid;
+    gap: 18px;
+  }
+  .bar {
+    display: block;
+    height: 14px;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
+    animation: pulse 1.2s ease-in-out infinite alternate;
+  }
+  .figure-bar {
+    width: 3em;
+    justify-self: end;
+  }
+  .thumb {
+    width: 30px;
+    height: 40px;
+    border-radius: 4px;
+  }
+  .score-bar {
+    width: 3.2em;
+    height: 22px;
+  }
+  @keyframes pulse {
+    to {
+      opacity: 0.5;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bar {
+      animation: none;
+    }
+  }
+
+  .no-votes {
+    display: grid;
+    place-content: center;
+    gap: 6px;
+    min-height: 220px;
+    padding: 24px;
+    border: 2px dashed color-mix(in srgb, var(--ink) 12%, transparent);
+    border-radius: 18px;
+    color: var(--muted);
+    text-align: center;
+  }
+  .no-votes p {
+    margin: 0;
+    max-width: 30ch;
+    font-size: 14px;
+  }
+  .no-votes .no-votes-title {
+    color: var(--ink);
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: -0.02em;
   }
 
   @media (max-width: 640px) {
@@ -363,6 +449,9 @@
     }
     .groups li {
       grid-template-columns: 6.5em 1fr 5.5em;
+    }
+    .no-votes {
+      min-height: 140px;
     }
   }
 </style>

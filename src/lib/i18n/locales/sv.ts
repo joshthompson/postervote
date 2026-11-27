@@ -293,6 +293,8 @@ export const sv: Messages = {
       noVotes: 'inga röster än',
       headToHead: 'Mot varandra',
       noMatches: 'Den har inte mött någon annan affisch än.',
+      // Under a poster with no votes, while voting is open.
+      emptyHint: 'Så fort den har mött en annan affisch syns det här hur det gick.',
       fans: 'Största fansen',
       fanWins: (n: number) => `${num(n)} ${plural(n, 'vinst', 'vinster')}`,
       more: (n: number) => `och ${num(n)} till`,

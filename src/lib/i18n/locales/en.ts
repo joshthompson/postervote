@@ -307,6 +307,8 @@ export const en = {
       noVotes: 'no votes yet',
       headToHead: 'Head-to-head',
       noMatches: 'It hasn’t met another poster yet.',
+      // Under a poster with no votes, while voting is open.
+      emptyHint: 'Once it’s been in a head-to-head, how it does will show up here.',
       fans: 'Biggest fans',
       fanWins: (n: number) => `${num(n)} win${s(n)}`,
       more: (n: number) => `and ${num(n)} more`,

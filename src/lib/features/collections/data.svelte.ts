@@ -84,6 +84,18 @@ export function usePosterDetail(args: () => { id: Id<'posters'>; segment: Segmen
   };
 }
 
+/**
+ * Keeps a poster's detail loaded from Convex before `usePosterDetail` asks for it, so it shows
+ * at once (the rankings' modal loads the posters either side of the open one). An archive's is
+ * worked out when it's asked for, so there's nothing to load.
+ */
+export function usePosterDetailAhead(args: () => { id?: Id<'posters'>; segment: Segment; collection?: string }) {
+  useQuery(api.results.poster, () => {
+    const { id, segment, collection } = args();
+    return !id || isArchived(collection) ? 'skip' : { id, segment };
+  });
+}
+
 /** A collection on the collections page, from Convex or its archive. */
 export type CollectionEntry = {
   slug: string;

@@ -301,6 +301,8 @@ export const ru: Messages = {
       noVotes: 'голосов пока нет',
       headToHead: 'Личные встречи',
       noMatches: 'Он ещё не встречался с другими постерами.',
+      // Under a poster with no votes, while voting is open.
+      emptyHint: 'Когда он встретится с другим постером, результаты появятся здесь.',
       fans: 'Главные фанаты',
       fanWins: (n: number) => `${num(n)} ${plural(n, 'победа', 'победы', 'побед')}`,
       more: (n: number) => `и ещё ${num(n)}`,

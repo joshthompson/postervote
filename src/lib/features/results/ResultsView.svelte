@@ -5,7 +5,7 @@
   import { page } from '$app/state';
   import Loader from '$lib/components/ui/Loader.svelte';
   import { isArchived } from '$lib/features/collections/archives.svelte';
-  import { useLiveCounts, useSnapshot } from '$lib/features/collections/data.svelte';
+  import { useLiveCounts, usePosterDetailAhead, useSnapshot } from '$lib/features/collections/data.svelte';
   import { i18n } from '$lib/i18n/index.svelte';
   import { track } from '$lib/services/analytics';
   import { usePosters } from '$lib/services/posters.svelte';
@@ -135,13 +135,16 @@
           });
         }
       : undefined;
-  // The neighbours' images load ahead, so a step shows its poster straight away.
+  // The neighbours' images and details load ahead, so a step shows its poster straight away.
+  const neighbour = (offset: -1 | 1) => (openAt >= 0 ? order[openAt + offset] : undefined);
   $effect(() => {
-    for (const id of [order[openAt - 1], order[openAt + 1]]) {
-      const p = openAt >= 0 && id && posterById.get(id);
+    for (const id of [neighbour(-1), neighbour(1)]) {
+      const p = id && posterById.get(id);
       if (p) preload(posterSrc(p.image));
     }
   });
+  usePosterDetailAhead(() => ({ id: neighbour(-1), segment, collection: slug }));
+  usePosterDetailAhead(() => ({ id: neighbour(1), segment, collection: slug }));
 
   // Closing it goes back to the rankings' URL; after Back, it's already there.
   const onclose = () => page.state.poster && history.back();
