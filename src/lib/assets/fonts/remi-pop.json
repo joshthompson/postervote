@@ -101,6 +101,8 @@
   "Ö": {"advance":20,"height":30},
   "ö": {"advance":20,"height":30},
   "×": {"advance":12,"height":19},
+  "Ü": {"advance":18,"height":24},
+  "ü": {"advance":18,"height":24},
   "а": {"advance":23,"height":27},
   "А": {"advance":23,"height":27},
   "б": {"advance":21,"height":30},
