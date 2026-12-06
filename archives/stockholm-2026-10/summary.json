@@ -1,0 +1,26 @@
+{
+  "slug": "stockholm-2026-10",
+  "title": "November Vote",
+  "tagline": "Posters collected during October in Stockholm",
+  "openedAt": 1793568878500,
+  "closedAt": 1796588694159,
+  "votes": 417,
+  "voters": 37,
+  "posters": 50,
+  "top": [
+    {
+      "title": "Efva Lilja – Att göra det omöjliga (Green)",
+      "image": "posters/stockholm-2026-10/003.jpg"
+    },
+    {
+      "title": "Nimino – Slaktkyrkan",
+      "image": "posters/stockholm-2026-10/048.jpg"
+    },
+    {
+      "title": "Trädgården – Kanske näst sista sommaren",
+      "image": "posters/stockholm-2026-10/034.jpg"
+    }
+  ],
+  "archivedAt": 1796588712097,
+  "deployment": "prod"
+}
