@@ -1,0 +1,1 @@
+import{l as e}from"./Cw8KNE2r.js";function t(t){return/^https?:\/\//.test(t)?t:e(`/${t}`)}function n(e){return new Promise(t=>{let n=new Image;n.onload=n.onerror=()=>t(),n.src=e})}export{n,t};

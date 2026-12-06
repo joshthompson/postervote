@@ -1,0 +1,1 @@
+var e=`https://knowing-cormorant-907.eu-west-1.convex.cloud`;export{e as t};

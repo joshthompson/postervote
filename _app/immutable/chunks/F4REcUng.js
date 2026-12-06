@@ -1,0 +1,1 @@
+var e={designers:`designers`,others:`non-designers`,disagree:`disagreements`,insights:`insights`},t=Object.values(e),n=e=>t.includes(e),r=t=>Object.keys(e).find(n=>e[n]===t)??`all`,i=t=>t===`all`?void 0:e[t];export{r as i,n,i as r,e as t};
