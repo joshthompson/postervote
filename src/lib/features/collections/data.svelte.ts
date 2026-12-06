@@ -100,6 +100,8 @@ export function usePosterDetailAhead(args: () => { id?: Id<'posters'>; segment: 
 export type CollectionEntry = {
   slug: string;
   title: string;
+  /** Where its posters come from, e.g. "Posters collected during November in Stockholm". */
+  tagline?: string | null;
   active: boolean;
   /** Not published yet: listed in dev mode only. */
   draft: boolean;

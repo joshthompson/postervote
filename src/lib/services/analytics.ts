@@ -2,6 +2,7 @@ import type { OverridedMixpanel } from 'mixpanel-browser';
 // The core SDK: no session recording, which isn't used here, at a third of the size.
 import core from 'mixpanel-browser/src/loaders/loader-module-core';
 import { dev } from '$app/environment';
+import type { Lens } from '$lib/features/insights/insights';
 import type { View } from '$lib/features/results/types';
 import type { ShareOutcome } from '$lib/features/share/share.svelte';
 import { i18n, type Lang } from '$lib/i18n/index.svelte';
@@ -31,6 +32,8 @@ type AboutVote = AboutPoster & {
   chosen_side: 'left' | 'right';
   method: Method;
 };
+/** Whose votes the Insights explorer counts. */
+export type InsightsGroup = 'all' | 'designers' | 'others' | 'compare';
 export type NavDestination = 'vote' | 'rankings' | 'collections' | 'collection' | 'about' | 'settings';
 
 export type Events = {
@@ -81,11 +84,19 @@ export type Events = {
     poster_rank?: number;
     view: View;
     /** `rankings_modal` is a step to the poster before or after, with the modal's arrows. */
-    placement: 'podium' | 'leaderboard' | 'local_picks' | 'disagreements' | 'rankings_modal';
+    placement: 'podium' | 'leaderboard' | 'local_picks' | 'disagreements' | 'insights' | 'rankings_modal';
     /** On a step only, like `direction`. */
     method?: Method;
     direction?: 'previous' | 'next';
   };
+  /** On the rankings' Insights tab: what the explorer groups the posters by. */
+  insights_lens_changed: { collection?: string; lens: Lens; previous_lens: Lens };
+  /** And whose votes it counts (`compare`: designers' beside non-designers'). */
+  insights_group_changed: { collection?: string; group: InsightsGroup; previous_group: InsightsGroup };
+  /** A row opened to show its posters, e.g. `lens` medium, `value` photo. */
+  insights_row_opened: { collection?: string; lens: Lens; value: string };
+  /** A download of a finished collection's data. */
+  collection_data_exported: { collection: string; format: 'votes_csv' | 'posters_csv' | 'json' };
   nav_link_clicked: {
     destination: NavDestination;
     placement: 'logo' | 'header_pill' | 'menu' | 'vote_message' | 'vote_intro' | 'error_page' | 'collections_page';

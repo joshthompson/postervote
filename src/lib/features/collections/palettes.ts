@@ -40,6 +40,16 @@ const PALETTES: Record<string, Palette> = {
     accentSoft: '#8ab0ff',
     accent2: '#4dcfff',
     dots: ['#3a7dff', '#3a7dff', '#3a7dff', '#6a9eff', '#2db5ff', '#9dc1ff', '#5cc93a', '#9edd5a']
+  },
+  // December Vote: purple, with a warm yellow opposite it.
+  'stockholm-2026-11': {
+    paper: '#f9f1fc',
+    ink: '#24142b',
+    muted: '#6e5d78',
+    accent: '#b65cd1',
+    accentSoft: '#dba6ec',
+    accent2: '#ffc93c',
+    dots: ['#b65cd1', '#b65cd1', '#b65cd1', '#c97ddd', '#9b45b8', '#dba6ec', '#ffc93c', '#ffd966']
   }
 };
 

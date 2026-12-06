@@ -63,6 +63,7 @@ export const list = query({
         return {
           slug: c.slug,
           title: c.title,
+          tagline: c.tagline ?? null,
           active: c.active,
           draft: !!c.draft,
           openedAt: c.openedAt,
@@ -102,5 +103,20 @@ export const publish = internalMutation({
     }
     await ctx.db.patch(draft._id, { active: true, draft: undefined, openedAt: now });
     return { published: draft.title, closed: live && { slug: live.slug, title: live.title } };
+  }
+});
+
+/**
+ * Rename a collection, closed ones too, which `posters.sync` can't change. An archived collection
+ * is shown from archives/<slug>/, so change its summary.json and results.json to match. Called by
+ * `pnpm collections rename`.
+ */
+export const rename = internalMutation({
+  args: { slug: v.string(), title: v.string(), tagline: v.optional(v.string()) },
+  handler: async (ctx, { slug, title, tagline }) => {
+    const collection = await find(ctx, slug);
+    if (!collection) throw new ConvexError(`No collection "${slug}"`);
+    await ctx.db.patch(collection._id, { title, tagline });
+    return { from: collection.title, to: title };
   }
 });

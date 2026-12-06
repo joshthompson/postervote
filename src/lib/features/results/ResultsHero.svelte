@@ -1,9 +1,15 @@
 <script lang="ts">
   import PixelText from '$lib/components/pixel/PixelText.svelte';
 
-  // The big two-word heading with its squiggle, the collection's name, and a line about the data.
+  // The big two-word heading with its squiggle, the collection's name and tagline, and a line
+  // about the data.
 
-  let { heading, collection, sub }: { heading: string[]; collection?: string; sub: string } = $props();
+  let {
+    heading,
+    collection,
+    tagline,
+    sub
+  }: { heading: string[]; collection?: string; tagline?: string | null; sub: string } = $props();
 </script>
 
 <section class="hero">
@@ -16,6 +22,9 @@
   </svg>
   {#if collection}
     <p class="collection"><span class="legible">{collection}</span></p>
+    {#if tagline}
+      <p class="tagline"><span class="legible">{tagline}</span></p>
+    {/if}
   {/if}
   <p class="sub"><span class="legible">{sub}</span></p>
 </section>
@@ -74,6 +83,13 @@
     text-transform: uppercase;
     letter-spacing: 0.08em;
     animation: rise 0.8s var(--smooth) 0.25s both;
+  }
+  .tagline {
+    margin: 0;
+    line-height: 2;
+    color: var(--muted);
+    font-style: italic;
+    animation: rise 0.8s var(--smooth) 0.28s both;
   }
   .sub {
     line-height: 2;

@@ -4,6 +4,9 @@ import { v } from 'convex/values';
 // Whose votes a tally counts: everyone, or only the voters who said they are (or aren't) designers.
 export const segment = v.union(v.literal('all'), v.literal('designers'), v.literal('others'));
 
+// The files a finished collection's data comes as (see exports.ts).
+export const exportFormat = v.union(v.literal('votes_csv'), v.literal('posters_csv'), v.literal('json'));
+
 const score = v.object({ rating: v.number(), wins: v.number(), losses: v.number() });
 // Running totals for one segment: votes, distinct voters, poster pairs met, votes with a location,
 // and distinct cities.
@@ -31,7 +34,10 @@ export default defineSchema({
   collections: defineTable({
     // Stable key from posters/collection.json, also used in URLs.
     slug: v.string(),
+    // The month it's voted in, e.g. "December Vote", and a line on where its posters come from,
+    // e.g. "Posters collected during November in Stockholm".
     title: v.string(),
+    tagline: v.optional(v.string()),
     active: v.boolean(),
     // Not published yet (see `collections.publish`). Missing once it has been.
     draft: v.optional(v.boolean()),
@@ -52,6 +58,17 @@ export default defineSchema({
   })
     .index('by_slug', ['slug'])
     .index('by_active', ['active']),
+
+  // A finished collection's data as files to download (see exports.ts), uploaded by
+  // `pnpm collections export` from its archive. Kept by slug, not collection, so they outlive
+  // the collection being cleared from here.
+  exports: defineTable({
+    slug: v.string(),
+    format: exportFormat,
+    storageId: v.id('_storage'),
+    bytes: v.number(),
+    updatedAt: v.number()
+  }).index('by_slug_format', ['slug', 'format']),
 
   // Legacy: renamed to `collections` by `migrations.collections`, which empties it. Remove after,
   // with every `competitionId` below.

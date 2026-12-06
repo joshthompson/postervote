@@ -26,7 +26,7 @@ See `.env.example`. Both files are gitignored.
 
 ## Collections and posters
 
-Posters are voted on within a collection. One collection is live at a time. `/collections` lists them all: the live one first, marked as live, then the closed ones, each with its top three as a preview. `/collections/<slug>` shows a collection's results, and `/results` is the live one's (old `/results/<slug>` links redirect to `/collections/<slug>`).
+Posters are voted on within a collection. One collection is live at a time. `/collections` lists them all: the live one first, marked as live, then the closed ones, each with its top three as a preview. `/collections/<slug>` shows a collection's results, and `/results` is the live one's (old `/results/<slug>` links redirect to `/collections/<slug>`). Each view of the rankings has its own address under either: `/designers`, `/non-designers`, `/disagreements` and `/insights` (`src/lib/features/results/views.ts`), so a link opens the view it was copied from. On Insights, the explorer's choices go in the hash, e.g. `/insights#lettering_compare` (`toHash` in `src/lib/features/insights/insights.ts`). Insights is hidden from visitors for now: its pill only shows on its own address, which asks search engines to skip it. `INSIGHTS_PUBLIC` in `views.ts` brings the pill back.
 
 Each poster has its own page at `/poster/<slug>/<name>`, where the name comes from its title (`Dungen – Vidrig Vår (Album)` becomes `dungen-vidrig-var-album`), so changing a title changes its link. On the rankings, clicking a poster opens the same detail in a modal and puts that link in the address bar.
 
@@ -35,8 +35,10 @@ Link previews of a poster's page show that poster. Crawlers don't run the app, s
 `posters/` holds the live collection. `posters/collection.json` names it:
 
 ```json
-{ "slug": "stockholm-2026-09", "title": "Stockholm - September 2026" }
+{ "slug": "stockholm-2026-11", "title": "December Vote", "tagline": "Posters collected during November in Stockholm" }
 ```
+
+A collection is named after the month it's voted in, and its tagline says when and where its posters were collected (the month before). The slug keeps the month they were collected in, as the earlier ones do: `stockholm-2026-09` is the October Vote. The tagline shows under the name on `/collections` and the rankings. The printable posters on `/admin/share/poster` take their month and city from the two (and still read the old "Stockholm - October 2026" titles).
 
 Put images (JPEG, PNG, WebP, or HEIC on macOS) in `posters/`, then run `pnpm posters:sync`. The script:
 
@@ -51,7 +53,7 @@ Each visitor sees the pairs in their own fixed order. Taking a poster out leaves
 
 `pnpm collections` (`scripts/collections.mjs`) does it all. Add `--prod` for production; with no command, it lists the collections in Convex (drafts too) and in `archives/`.
 
-1. **Draft the next one.** Give `collection.json` a new slug and title, replace the images and `titles.json`, and run `pnpm collections draft`. The new collection is in Convex but not live: visitors don't see it, and it can't be voted on. Run it again after changing images or titles. To draft from a folder prepared elsewhere, leaving `posters/` as it is, add `--dir <folder>` (it needs its own `collection.json` and `titles.json`), and pass the slug to `publish`. To get rid of a draft, run `pnpm collections discard <slug>`.
+1. **Draft the next one.** Give `collection.json` a new slug and title, replace the images and `titles.json`, and run `pnpm collections draft`. The new collection is in Convex but not live: visitors don't see it, and it can't be voted on. Run it again after changing images or titles. To draft from a folder prepared elsewhere, leaving `posters/` as it is, add `--dir <folder>` (it needs its own `collection.json` and `titles.json`), and pass the slug to `publish`. To get rid of a draft, run `pnpm collections discard <slug>`. To rename one, closed ones too, run `pnpm collections rename <slug> --title '…' --tagline '…'`: it changes the name in Convex, if the collection's still there, and in `archives/<slug>/`, if it's archived (then deploy, and run `pnpm collections export <slug>` so its data to download has the new name).
    Give it its own colours, if you like, in `src/lib/features/collections/palettes.ts` (see "Colours" below).
 2. **Look it over.** Run `setDevMode(true)` in the browser console (`setDevMode(false)` turns it off). Dev mode is remembered on that device, and while it's on, drafts show on `/collections` and at `/collections/<slug>`, labelled as drafts. It only hides drafts; it doesn't protect them. Anyone who knows a draft's slug can ask Convex for its posters, though nothing in the built site gives one away.
 3. **Deploy its images.** Commit `static/posters/<slug>/` and deploy.
@@ -60,6 +62,7 @@ Each visitor sees the pairs in their own fixed order. Taking a poster out leaves
    - closes voting on the one before
    - waits for the tally to count that collection's last votes
    - archives it to `archives/<old slug>/`
+   - stores its data to download in Convex (see below)
 
    Before changing anything, it checks it can read what the archive needs. With `--prod`, it also checks that the draft's images are on the live site (`--force` skips that). It asks you to type the slug first (`--yes` skips that).
 5. **Commit `archives/<old slug>/` and deploy.**
@@ -70,7 +73,7 @@ An archive is three files:
 - `results.json`: everything the collection's pages show (rankings for each voter group, head-to-heads, biggest fans and the admin stats), loaded only when the collection is opened
 - `votes.json.gz`: every vote, as a backup. Voters are numbered in the order they first voted, not by their browser's id, because the repo is public.
 
-The site is built with these files (`src/lib/features/collections/archives.svelte.ts`) and reads an archived collection from them, never from Convex. To archive a collection by itself, run `pnpm collections archive <slug>`. To end voting with no new collection, archive the live one with `--close`.
+The site is built with these files (`src/lib/features/collections/archives.svelte.ts`) and reads an archived collection from them, never from Convex. Under its rankings, "Get the data" downloads its votes or posters as CSV, or everything as JSON. The votes leave out who voted and when: no voter number, no time, and the rows are sorted by poster. Archiving builds the three files from the archive and its tags (`scripts/export-data.mjs`) and stores them in Convex's file storage, kept by slug so `clear` leaves them. The site downloads them from the deployment's HTTP route, `/export?collection=<slug>&format=votes_csv|posters_csv|json` on its `.convex.site` address (`convex/exports.ts`). After changing a closed collection's tags, run `pnpm collections export <slug>` (with `--prod` for production) to rebuild them. A collection without them, like the live one, shows the buttons disabled, with a tooltip saying the data comes once it ends. Note that `archives/<slug>/votes.json.gz` in this repo still has each vote's voter number and time. To archive a collection by itself, run `pnpm collections archive <slug>`. To end voting with no new collection, archive the live one with `--close`.
 
 Archiving reads through Convex's internal functions, so with `--prod` the deploy key in `.env.production` needs permission to run them.
 
@@ -83,6 +86,29 @@ Titles default to the filename (`001.jpg` becomes "No. 1"). To set your own, add
 ```
 
 `posters/` holds the originals and is gitignored, apart from `collection.json` and `titles.json`. Commit `static/posters/`, which holds the optimised copies.
+
+## Tags
+
+Every poster has tags, which the rankings' Insights tab groups the posters by and the poster details list. They're in `tags/<slug>.json`, one file per collection, keyed by filename like `titles.json`:
+
+```json
+{
+  "037.jpg": {
+    "medium": "text", "category": "concert", "density": "balanced", "type_style": "experimental",
+    "image_subject": "abstract", "text_amount": "headline_details", "tone": "dark", "palette": "full",
+    "saturation": "vivid", "issuer": "institution", "language": "mixed",
+    "primary_colors": ["black"], "secondary_colors": ["red", "yellow", "blue"],
+    "campaign": "adg7", "tags": ["grid", "playful"]
+  }
+}
+```
+
+- Each facet (`medium` to `language`) puts the poster in exactly one of its values.
+- `primary_colors` has one or two colour words, by area, and `secondary_colors` up to three more.
+- `campaign` is optional. It's shared by variants of the same campaign.
+- `tags` holds as many of the other tags as apply.
+
+Every allowed value is in `src/lib/features/tags/vocabulary.ts`, and each has a label in every locale's `tags` section. To add a value, add it at the end of its list and give it a label in `en.ts`, `sv.ts` and `ru.ts` (the typecheck catches a missing label). Run `pnpm tags:check` after editing a file: it checks every value, and that each file is one of the collection's posters in `static/posters/<slug>/`. Tag a new collection's posters before publishing it. The file stays in `tags/` after the collection is archived.
 
 ## Colours
 
@@ -110,6 +136,7 @@ Use the lettering through `PixelText` (or `Logo` for the drifting header logo). 
 | `pnpm check`             | Typecheck                                                                      |
 | `pnpm font`              | Rebuild the pixel font from the letter drawings                                |
 | `pnpm video [slug]`      | Render a collection's winner video (the active one by default) to `videos/<slug>.mp4`: 1080 × 1920, 30 fps, H.264 with the music. Needs `pnpm dev` running and Google Chrome installed. `--name '…'` changes the name in the question, `--next <slug>` ends it on the collection to vote on next (a draft or the live one; `--next-name '…'` changes its name there), `--fps 60` the frame rate, `--out` the file, `--url` the site it renders from |
+| `pnpm tags:check`        | Check every collection's tags in `tags/` against the vocabulary and its posters |
 | `pnpm map`               | Rebuild the world map on `/admin/stats` (`src/lib/features/stats/world.json`) from Natural Earth's shapes |
 | `pnpm posters:sync`      | Sync posters to the dev deployment                                             |
 | `pnpm posters:sync:prod` | Sync posters to the prod deployment                                            |
@@ -160,7 +187,7 @@ Routes in `src/routes/` are thin: each page composes components from `src/lib/`.
 | `lib/components/ui/`      | Small reusable pieces with no app knowledge: buttons, pills, cards, meters, loader  |
 | `lib/components/pixel/`   | The hand-drawn pixel lettering (`PixelText`, `Logo`) and the letters' sizes         |
 | `lib/components/layout/`  | The site frame: header, menu, polka-dot background, page container                  |
-| `lib/features/<feature>/` | Everything for one part of the site (`vote`, `results`, `collections`, `settings`, `designer`): its components, logic and types, side by side |
+| `lib/features/<feature>/` | Everything for one part of the site (`vote`, `results`, `insights`, `tags`, `collections`, `settings`, `designer`): its components, logic and types, side by side |
 | `lib/services/`           | Browser-facing services: `storage` (all localStorage access), voter id, sound, `analytics` (Mixpanel) |
 | `lib/state/`              | Shared app state, as rune classes                                                   |
 | `lib/i18n/`               | The current language, and one file of UI text per language in `locales/`            |

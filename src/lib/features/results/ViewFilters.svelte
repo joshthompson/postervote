@@ -1,30 +1,37 @@
 <script lang="ts">
   import Pill from '$lib/components/ui/Pill.svelte';
   import { i18n } from '$lib/i18n/index.svelte';
+  import { plainClick } from './links';
   import type { View } from './types';
 
-  // Toggles between whose votes to show. The disagreements view lights up red. `onchange` hears
-  // each switch to another view.
+  // Links to each view of the rankings: whose votes to show, the disagreements (lit up red) and,
+  // for a collection whose posters are tagged, `insights`. Each view has its own address (`href`),
+  // and switching keeps the page where it is. `onchange` hears each click to another view.
 
   let {
-    value = $bindable(),
+    value,
+    href,
+    insights = false,
     onchange
-  }: { value: View; onchange?: (view: View, previous: View) => void } = $props();
+  }: {
+    value: View;
+    href: (view: View) => string;
+    insights?: boolean;
+    onchange?: (view: View, previous: View) => void;
+  } = $props();
 
-  const VIEWS: View[] = ['all', 'designers', 'others', 'disagree'];
+  const VIEWS = $derived<View[]>(['all', 'designers', 'others', 'disagree', ...(insights ? (['insights'] as const) : [])]);
 
   const variant = (v: View) => (value !== v ? 'outline' : v === 'disagree' ? 'red' : 'ink');
 
-  function choose(v: View) {
-    if (v === value) return;
-    onchange?.(v, value);
-    value = v;
-  }
+  const choose = (v: View) => (e: MouseEvent) => {
+    if (v !== value && plainClick(e)) onchange?.(v, value);
+  };
 </script>
 
 <nav class="filters" aria-label={i18n.t.results.viewsLabel}>
-  {#each VIEWS as v}
-    <Pill variant={variant(v)} pressed={value === v} onclick={() => choose(v)}>
+  {#each VIEWS as v (v)}
+    <Pill variant={variant(v)} href={href(v)} pressed={value === v} inplace onclick={choose(v)}>
       {i18n.t.results.views[v]}
     </Pill>
   {/each}

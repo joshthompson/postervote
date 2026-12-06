@@ -1,11 +1,14 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { pushState, replaceState } from '$app/navigation';
+  import { goto, pushState, replaceState } from '$app/navigation';
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
   import Loader from '$lib/components/ui/Loader.svelte';
+  import DataExport from '$lib/features/collections/DataExport.svelte';
   import { isArchived } from '$lib/features/collections/archives.svelte';
   import { useLiveCounts, usePosterDetailAhead, useSnapshot } from '$lib/features/collections/data.svelte';
+  import InsightsView from '$lib/features/insights/InsightsView.svelte';
+  import { hasTags } from '$lib/features/tags/tags';
   import { i18n } from '$lib/i18n/index.svelte';
   import { track } from '$lib/services/analytics';
   import { usePosters } from '$lib/services/posters.svelte';
@@ -23,21 +26,25 @@
   import StatTiles from './StatTiles.svelte';
   import ViewFilters from './ViewFilters.svelte';
   import { disagreements, overview } from './hydrate';
-  import { plainClick, posterHref, posterNames } from './links';
+  import { plainClick, posterHref, posterNames, rankingsHref } from './links';
+  import { INSIGHTS_PUBLIC } from './views';
   import type { ShareOutcome } from '$lib/features/share/share.svelte';
   import type { LinkTo, RankedPoster, View } from './types';
 
-  // A collection's results: the active one, or the one named by `slug`. Each view reads its
+  // A collection's results: the active one, or the one named by `slug`, in `view` (each view has
+  // its own address, see views.ts). Each view reads its
   // segment's snapshot (rebuilt at most every 15 minutes as votes come in), the live vote counts,
   // and the poster list the snapshots' ids are joined to, from Convex or, for an archived
   // collection, from its archive. Disagreements compares the designers' and non-designers'
-  // snapshots, with everyone's kept for the modal.
+  // snapshots, with everyone's kept for the modal; Insights reads all three, with the posters' tags.
+  // Under every view, a finished collection's data can be downloaded.
 
-  let { slug }: { slug?: string } = $props();
+  let { slug, view = 'all' }: { slug?: string; view?: View } = $props();
 
-  let view = $state<View>('all');
-  // The voter group the rankings are showing (everyone's, behind the disagreements).
-  const segment = $derived(view === 'disagree' ? 'all' : view);
+  // The voter group the rankings are showing (everyone's, behind the disagreements and insights).
+  const segment = $derived(view === 'disagree' || view === 'insights' ? 'all' : view);
+  // Both groups' snapshots, which those two compare.
+  const bothGroups = $derived(view === 'disagree' || view === 'insights');
   // Live queries pause while the tab has been in the background for a while (an archive never changes).
   const live = <A,>(args: A) => (visibility.away && !isArchived(slug) ? ('skip' as const) : args);
 
@@ -45,11 +52,11 @@
   const main = useSnapshot(() => live({ segment, collection: slug }), { keepPreviousData: true });
   const counts = useLiveCounts(() => live({ collection: slug }), { keepPreviousData: true });
   const designerSnap = useSnapshot(
-    () => (view === 'disagree' ? live({ segment: 'designers' as const, collection: slug }) : 'skip'),
+    () => (bothGroups ? live({ segment: 'designers' as const, collection: slug }) : 'skip'),
     { keepPreviousData: true }
   );
   const otherSnap = useSnapshot(
-    () => (view === 'disagree' ? live({ segment: 'others' as const, collection: slug }) : 'skip'),
+    () => (bothGroups ? live({ segment: 'others' as const, collection: slug }) : 'skip'),
     { keepPreviousData: true }
   );
 
@@ -84,6 +91,12 @@
       : undefined
   );
   const splitError = $derived(designerSnap.error ?? otherSnap.error);
+  // Every group's snapshot, for the insights, once they've all loaded.
+  const snapshots = $derived(
+    view === 'insights' && main.data !== undefined && designerSnap.data !== undefined && otherSnap.data !== undefined
+      ? { all: main.data?.snapshot ?? null, designers: designerSnap.data?.snapshot ?? null, others: otherSnap.data?.snapshot ?? null }
+      : undefined
+  );
 
   // Every poster links to its own page. A plain click opens it here in the modal instead, with
   // the page's URL in the address bar to share, and Back closes it (shallow routing). Only
@@ -158,6 +171,12 @@
       outcome
     });
 
+  // Insights need tags; without them, its address shows everyone's votes.
+  const insights = $derived(hasTags(collection?.slug));
+  $effect(() => {
+    if (view === 'insights' && collection && !insights) goto(rankingsHref('all', slug), { replaceState: true, noScroll: true });
+  });
+
   const sub = $derived.by(() => {
     if (missing) return slug ? t.noCollectionHere : t.noCollection;
     if (view === 'disagree') return t.disagreeSub;
@@ -183,11 +202,15 @@
 
 <svelte:head>
   <title>{collection ? `${collection.title} · ` : ''}{t.title} · {i18n.t.brand}</title>
+  {#if view === 'insights' && !INSIGHTS_PUBLIC}
+    <meta name="robots" content="noindex, nofollow" />
+  {/if}
 </svelte:head>
 
 <ResultsHero
   heading={t.heading}
   collection={collection && !missing ? `${collection.title}${draft ? ` · ${t.draft}` : archived ? ` · ${t.archived}` : ''}` : undefined}
+  tagline={collection && !missing ? collection.tagline : undefined}
   {sub}
 />
 
@@ -195,12 +218,22 @@
   <Note><a href={resolve('/results')}>{t.seeCurrent}</a>.</Note>
 {:else}
   <ViewFilters
-    bind:value={view}
+    value={view}
+    href={(v) => rankingsHref(v, slug)}
+    insights={insights && (INSIGHTS_PUBLIC || view === 'insights')}
     onchange={(v, previous) =>
       track('rankings_view_changed', { collection: collection?.slug, view: v, previous_view: previous })}
   />
 
-  {#if view === 'disagree'}
+  {#if view === 'insights'}
+    {#if error ?? splitError}
+      <Note>{t.loadError((error ?? splitError)!.message)}</Note>
+    {:else if !snapshots || !posterList.data}
+      <div class="loading"><Loader /></div>
+    {:else}
+      <InsightsView posters={posterList.data} {snapshots} collection={collection?.slug} {linkTo} />
+    {/if}
+  {:else if view === 'disagree'}
     {#if splitError}
       <Note>{t.loadError(splitError.message)}</Note>
     {:else if !split}
@@ -235,6 +268,8 @@
   {:else}
     <div class="loading"><Loader /></div>
   {/if}
+
+  {#if collection && !draft}<DataExport slug={collection.slug} finished={archived} />{/if}
 {/if}
 
 <PosterDetail

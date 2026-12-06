@@ -10,8 +10,16 @@
 //   pnpm collections archive <slug>       → write a closed collection to archives/<slug>/ in the repo:
 //                                           results.json and summary.json, which the site shows it
 //                                           from, and votes.json.gz, every vote (voters numbered)
+//                                           (and stores its data to download in Convex, as `export` does)
+//   pnpm collections export <slug>        → build the files people download from an archived collection's
+//                                           rankings (its votes and posters, without who voted or when)
+//                                           from archives/<slug>/ and tags/<slug>.json, and store them in
+//                                           Convex; run it again after changing the collection's tags
 //   pnpm collections clear <slug>         → once that's deployed, delete it all from Convex
 //   pnpm collections discard <slug>       → delete a draft
+//   pnpm collections rename <slug> --title '…' [--tagline '…']
+//                                         → rename a collection, closed ones too: in Convex, if it's
+//                                           still there, and in archives/<slug>/, if it's archived
 //   --dir <folder>                        → draft from another folder than posters/ (and publish its slug)
 //   --prod                                → the production deployment (CONVEX_DEPLOY_KEY from .env.production)
 //   --close                               → archive the live collection, ending voting with none live
@@ -25,9 +33,11 @@ import path from 'node:path';
 import readline from 'node:readline/promises';
 import { parseArgs, promisify } from 'node:util';
 import zlib from 'node:zlib';
+import { buildExports, fileFor, FORMATS } from './export-data.mjs';
 
 const run = promisify(execFile);
 const gzip = promisify(zlib.gzip);
+const gunzip = promisify(zlib.gunzip);
 const root = path.resolve(import.meta.dirname, '..');
 const ARCHIVES = path.join(root, 'archives');
 
@@ -38,7 +48,9 @@ const { values: opts, positionals } = parseArgs({
     prod: { type: 'boolean', default: false },
     close: { type: 'boolean', default: false },
     yes: { type: 'boolean', default: false },
-    force: { type: 'boolean', default: false }
+    force: { type: 'boolean', default: false },
+    title: { type: 'string' },
+    tagline: { type: 'string' }
   }
 });
 const [command = 'list', slug] = positionals;
@@ -252,6 +264,7 @@ async function archiveCollection(slug) {
   const summary = {
     slug,
     title: results.collection.title,
+    tagline: results.collection.tagline ?? undefined,
     openedAt: results.collection.openedAt,
     closedAt: results.collection.closedAt,
     votes: results.live.all,
@@ -270,8 +283,42 @@ async function archiveCollection(slug) {
   await convex('archive:markArchived', { slug });
 
   console.log(`Archived “${summary.title}” to archives/${slug}: ${num(numbered.length)} votes from ${num(voters.size)} voter${voters.size === 1 ? '' : 's'}.`);
+  await exportCollection(slug);
   console.log('Next: commit archives/' + slug + ', deploy the site, then clear it from Convex:');
   console.log(`  pnpm collections clear ${slug}${opts.prod ? ' --prod' : ''}`);
+}
+
+async function exportData() {
+  if (!slug) fail('Which collection? pnpm collections export <slug>');
+  await exportCollection(slug);
+}
+
+/**
+ * Build an archived collection's files to download (see scripts/export-data.mjs) and store them in
+ * Convex, in place of any before, where its rankings' "Get the data" links to them.
+ */
+async function exportCollection(slug) {
+  const dir = path.join(ARCHIVES, slug);
+  for (const file of ['results.json', 'votes.json.gz']) {
+    if (!(await exists(path.join(dir, file)))) fail(`archives/${slug}/${file} is missing. Run pnpm collections archive ${slug} first.`);
+  }
+  const results = JSON.parse(await fs.readFile(path.join(dir, 'results.json'), 'utf8'));
+  const votes = JSON.parse(await gunzip(await fs.readFile(path.join(dir, 'votes.json.gz'))));
+  const tagsFile = path.join(root, 'tags', `${slug}.json`);
+  const tags = (await exists(tagsFile)) ? JSON.parse(await fs.readFile(tagsFile, 'utf8')) : {};
+  if (!Object.keys(tags).length) console.warn(`No tags/${slug}.json: the files will have no tags.`);
+
+  const files = buildExports({ results, votes, tags, site: await site() });
+  for (const format of FORMATS) {
+    const { name, type } = fileFor(slug, format);
+    const body = Buffer.from(files[format], 'utf8');
+    const res = await fetch(await convex('exports:uploadUrl'), { method: 'POST', headers: { 'Content-Type': type }, body });
+    if (!res.ok) fail(`Couldn’t upload ${name}: ${res.status} ${await res.text()}`);
+    const { storageId } = await res.json();
+    await convex('exports:save', { slug, format, storageId, bytes: body.length });
+    console.log(`  ${name}  ${num(Math.round(body.length / 1024))} KB`);
+  }
+  console.log(`Stored “${results.collection.title}”’s data to download in Convex (${deployment}).`);
 }
 
 async function discard() {
@@ -317,6 +364,38 @@ async function clear() {
   console.log(` done. “${state.title}” now shows from archives/${slug}.`);
 }
 
-const commands = { list, draft, publish, archive, clear, discard };
-if (!commands[command]) fail(`Unknown command “${command}”. Try list, draft, publish, archive, clear or discard.`);
+async function rename() {
+  if (!slug || !opts.title) fail("Rename to what? pnpm collections rename <slug> --title '…' [--tagline '…']");
+  const tagline = opts.tagline || undefined;
+  let renamed = false;
+  if ((await inConvex()).some((c) => c.slug === slug)) {
+    const { from } = await convex('collections:rename', { slug, title: opts.title, tagline });
+    console.log(`Renamed “${from}” to “${opts.title}” in Convex (${deployment}).`);
+    renamed = true;
+  }
+  const dir = path.join(ARCHIVES, slug);
+  if (await exists(path.join(dir, 'summary.json'))) {
+    for (const [file, at] of [['summary.json', (j) => j], ['results.json', (j) => j.collection]]) {
+      const text = await fs.readFile(path.join(dir, file), 'utf8');
+      const json = JSON.parse(text);
+      // Rebuilt so the tagline comes straight after the title.
+      const { title: _, tagline: __, ...rest } = at(json);
+      const { slug: s, ...others } = rest;
+      const renamed = { slug: s, title: opts.title, ...(tagline && { tagline }), ...others };
+      for (const key of Object.keys(at(json))) delete at(json)[key];
+      Object.assign(at(json), renamed);
+      // summary.json is kept readable; results.json is kept small.
+      await fs.writeFile(path.join(dir, file), file === 'summary.json' ? JSON.stringify(json, null, 2) + '\n' : JSON.stringify(json));
+    }
+    const { deployment: from } = JSON.parse(await fs.readFile(path.join(dir, 'summary.json'), 'utf8'));
+    console.log(`Renamed it in archives/${slug}. Commit that and deploy, then run`);
+    console.log(`  pnpm collections export ${slug}${from === 'prod' ? ' --prod' : ''}`);
+    console.log('so the data to download from it has the new name too.');
+    renamed = true;
+  }
+  if (!renamed) fail(`“${slug}” isn’t in Convex (${deployment}) or archives/.`);
+}
+
+const commands = { list, draft, publish, archive, export: exportData, clear, discard, rename };
+if (!commands[command]) fail(`Unknown command “${command}”. Try list, draft, publish, archive, export, clear, discard or rename.`);
 await commands[command]();

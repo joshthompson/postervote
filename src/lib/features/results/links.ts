@@ -1,5 +1,7 @@
 import { resolve } from '$app/paths';
 import type { PosterInfo } from '$lib/services/posters.svelte';
+import type { View } from './types';
+import { pathOf } from './views';
 
 // Each poster has its own page at /poster/<collection slug>/<name>, where the name comes from its
 // title, e.g. "Dungen – Vidrig Vår (Album)" → "dungen-vidrig-var-album". Renaming a poster
@@ -35,3 +37,9 @@ export const posterHref = (collection: string, name: string) =>
 
 /** A click the page should handle itself; with a modifier key the browser opens the link its own way. */
 export const plainClick = (e: MouseEvent) => !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
+
+/** The address of a view of the rankings: the live collection's, or `collection`'s. */
+export const rankingsHref = (view: View, collection?: string) =>
+  collection
+    ? resolve('/collections/[collection]/[[view=view]]', { collection, view: pathOf(view) })
+    : resolve('/results/[[view=view]]', { view: pathOf(view) });

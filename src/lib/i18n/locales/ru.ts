@@ -205,6 +205,118 @@ export const ru: Messages = {
     loadError: (message: string) => `Не удалось загрузить коллекции: ${message}`
   },
 
+  tags: {
+    facets: {
+      medium: 'Стиль',
+      category: 'Жанр',
+      colors: 'Основной цвет',
+      density: 'Плотность',
+      type_style: 'Шрифт',
+      image_subject: 'Что изображено',
+      text_amount: 'Сколько текста',
+      tone: 'Фон',
+      palette: 'Сколько цветов',
+      saturation: 'Яркость',
+      issuer: 'Заказчик',
+      language: 'Язык',
+      tags: 'Детали'
+    },
+    values: {
+      medium: { text: 'Текст', graphic: 'Графика', photo: 'Фото', illustration: 'Иллюстрация', collage: 'Коллаж' },
+      category: {
+        concert: 'Концерт',
+        club_night: 'Клубная вечеринка',
+        festival: 'Фестиваль',
+        release: 'Релиз',
+        event: 'Событие',
+        film: 'Кино',
+        film_festival: 'Кинофестиваль',
+        television: 'Телевидение',
+        theatre: 'Театр',
+        opera_dance: 'Опера и балет',
+        comedy: 'Комедия',
+        exhibition: 'Музей и выставка',
+        fair_market: 'Ярмарка',
+        venue_programme: 'Афиша площадки',
+        campaign: 'Кампания',
+        commercial: 'Магазин и бренд'
+      },
+      density: { minimal: 'Минимализм', balanced: 'Баланс', busy: 'Много всего' },
+      type_style: {
+        clean_sans: 'Чистый гротеск',
+        bold_condensed: 'Крупный и жирный',
+        classic_serif: 'Классическая антиква',
+        decorative: 'Декоративный',
+        handwritten: 'Рукописный',
+        experimental: 'Экспериментальный'
+      },
+      image_subject: {
+        portrait: 'Портрет',
+        group: 'Группа',
+        figure: 'Фигура',
+        object: 'Предмет',
+        place: 'Место',
+        abstract: 'Абстракция',
+        none: 'Без изображения'
+      },
+      text_amount: { headline: 'Только заголовок', headline_details: 'Заголовок и детали', listing: 'Список' },
+      tone: { light: 'Светлый', mid: 'Средний', dark: 'Тёмный' },
+      palette: { mono: 'Один цвет', duotone: 'Два цвета', limited: 'Несколько цветов', full: 'Много цветов' },
+      saturation: { muted: 'Приглушённые', vivid: 'Яркие' },
+      issuer: { promoter: 'Промоутер', independent: 'Независимые', institution: 'Институция', brand: 'Бренд' },
+      language: { swedish: 'Шведский', english: 'Английский', mixed: 'Смешанный' }
+    },
+    colors: {
+      red: 'Красный',
+      orange: 'Оранжевый',
+      yellow: 'Жёлтый',
+      green: 'Зелёный',
+      blue: 'Синий',
+      purple: 'Фиолетовый',
+      pink: 'Розовый',
+      brown: 'Коричневый',
+      beige: 'Бежевый',
+      black: 'Чёрный',
+      white: 'Белый',
+      grey: 'Серый'
+    },
+    misc: {
+      single_idea: 'Одна идея',
+      visual_pun: 'Визуальный каламбур',
+      humour: 'Юмор',
+      playful: 'Игривость',
+      dramatic: 'Драма',
+      nostalgic: 'Ностальгия',
+      retro: 'Ретро',
+      modernist: 'Модернизм',
+      psychedelic: 'Психоделия',
+      punk_diy: 'Панк и DIY',
+      hand_drawn: 'Нарисовано от руки',
+      halftone: 'Растр',
+      b_and_w_photo: 'Чёрно-белое фото',
+      gradient: 'Градиент',
+      render_3d: '3D-рендер',
+      cut_out: 'Вырезки',
+      texture: 'Фактура',
+      neon_glow: 'Неон',
+      full_bleed: 'Изображение в обрез',
+      white_space: 'Воздух',
+      grid: 'Сетка',
+      big_date: 'Крупная дата',
+      lineup: 'Лайн-ап',
+      face_close_up: 'Лицо крупным планом',
+      eye_contact: 'Взгляд в камеру',
+      child: 'Ребёнок',
+      animal: 'Животное',
+      nature: 'Природа',
+      food: 'Еда',
+      architecture: 'Архитектура',
+      stockholm_landmark: 'Символ Стокгольма',
+      skull: 'Череп',
+      qr_code: 'QR-код'
+    }
+  },
+
   results: {
     title: 'Рейтинг',
     heading: ['Общий', 'рейтинг'],
@@ -212,7 +324,8 @@ export const ru: Messages = {
       all: 'Все',
       designers: 'Дизайнеры',
       others: 'Не дизайнеры',
-      disagree: 'Главные разногласия'
+      disagree: 'Главные разногласия',
+      insights: 'Инсайты'
     },
     viewsLabel: 'Чьи голоса показывать',
     archived: 'Архив',
@@ -288,6 +401,39 @@ export const ru: Messages = {
       next: 'Ещё города',
       wonThere: (wins: number, matches: number) => `Там: ${num(wins)} ${plural(wins, 'победа', 'победы', 'побед')} из ${num(matches)}`
     },
+    insights: {
+      title: 'Тренды',
+      note: 'Что общего у постеров-победителей — по тегам, которые мы дали каждому.',
+      untagged: 'Постерам этой коллекции ещё не присвоены теги.',
+      fewVotes: 'Пока слишком мало голосов, чтобы увидеть тренды. Загляните, когда поединков станет больше.',
+      best: { medium: 'Стиль-победитель', colors: 'Цвет-победитель', category: 'Любимый жанр' },
+      won: 'поединков выиграно',
+      sample: (posters: number, matches: number) =>
+        `${num(posters)} ${plural(posters, 'постер', 'постера', 'постеров')} · ${num(matches)} ${plural(matches, 'поединок', 'поединка', 'поединков')}`,
+      versusTitle: 'Меньше — значит лучше?',
+      lean: { designers: 'Дизайнерам нравится', others: 'Не дизайнерам нравится' },
+      explore: {
+        title: 'Исследуйте теги',
+        note: 'Сгруппируйте постеры по тегу и посмотрите, как часто побеждает каждая группа. Откройте строку, чтобы увидеть постеры.',
+        lensLabel: 'Группировать постеры по',
+        groupLabel: 'Чьи голоса считать',
+        groups: { all: 'Все', designers: 'Дизайнеры', others: 'Не дизайнеры', compare: 'Сравнить' },
+        posters: (n: number) => `${num(n)} ${plural(n, 'постер', 'постера', 'постеров')}`,
+        few: 'мало постеров, так что не судите строго',
+        noVotes: 'пока без голосов',
+        show: 'Показать постеры',
+        hide: 'Скрыть постеры'
+      }
+    },
+    export: {
+      title: 'Скачать данные',
+      note: 'Все голоса и постеры с тегами — для собственного анализа. Кто и когда голосовал, не указано.',
+      votes: 'Голоса (CSV)',
+      posters: 'Постеры (CSV)',
+      json: 'Всё (JSON)',
+      pending: 'Данные опубликуют, когда коллекция завершится',
+      soon: 'Данные скоро появятся здесь'
+    },
     detail: {
       close: 'Закрыть',
       previous: 'Предыдущий постер',
@@ -308,7 +454,8 @@ export const ru: Messages = {
       more: (n: number) => `и ещё ${num(n)}`,
       allRankings: '← Весь рейтинг',
       noPoster: 'Здесь нет такого постера.',
-      seeRankings: 'Смотреть рейтинг'
+      seeRankings: 'Смотреть рейтинг',
+      tags: 'Теги'
     }
   }
 };

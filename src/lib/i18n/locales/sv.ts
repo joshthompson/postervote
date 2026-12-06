@@ -200,6 +200,118 @@ export const sv: Messages = {
     loadError: (message: string) => `Kunde inte ladda samlingarna: ${message}`
   },
 
+  tags: {
+    facets: {
+      medium: 'Stil',
+      category: 'Typ',
+      colors: 'Huvudfärg',
+      density: 'Hur mycket som händer',
+      type_style: 'Typografi',
+      image_subject: 'Motiv',
+      text_amount: 'Mängd text',
+      tone: 'Bakgrund',
+      palette: 'Antal färger',
+      saturation: 'Mättnad',
+      issuer: 'Avsändare',
+      language: 'Språk',
+      tags: 'Detaljer'
+    },
+    values: {
+      medium: { text: 'Text', graphic: 'Grafik', photo: 'Foto', illustration: 'Illustration', collage: 'Kollage' },
+      category: {
+        concert: 'Konsert',
+        club_night: 'Klubbkväll',
+        festival: 'Festival',
+        release: 'Ny release',
+        event: 'Evenemang',
+        film: 'Film',
+        film_festival: 'Filmfestival',
+        television: 'TV',
+        theatre: 'Teater',
+        opera_dance: 'Opera & dans',
+        comedy: 'Standup & humor',
+        exhibition: 'Museum & utställning',
+        fair_market: 'Mässa & marknad',
+        venue_programme: 'Scenprogram',
+        campaign: 'Kampanj',
+        commercial: 'Butik & varumärke'
+      },
+      density: { minimal: 'Minimalistisk', balanced: 'Balanserad', busy: 'Fullspäckad' },
+      type_style: {
+        clean_sans: 'Ren sans',
+        bold_condensed: 'Stor & fet',
+        classic_serif: 'Klassisk serif',
+        decorative: 'Dekorativ',
+        handwritten: 'Handskriven',
+        experimental: 'Experimentell'
+      },
+      image_subject: {
+        portrait: 'Porträtt',
+        group: 'Grupp',
+        figure: 'Figur',
+        object: 'Föremål',
+        place: 'Plats',
+        abstract: 'Abstrakt',
+        none: 'Ingen bild'
+      },
+      text_amount: { headline: 'Bara rubrik', headline_details: 'Rubrik & detaljer', listing: 'Lista' },
+      tone: { light: 'Ljus', mid: 'Mellan', dark: 'Mörk' },
+      palette: { mono: 'En färg', duotone: 'Två färger', limited: 'Några färger', full: 'Fullfärg' },
+      saturation: { muted: 'Dämpad', vivid: 'Färgstark' },
+      issuer: { promoter: 'Arrangör', independent: 'Oberoende', institution: 'Institution', brand: 'Varumärke' },
+      language: { swedish: 'Svenska', english: 'Engelska', mixed: 'Blandat' }
+    },
+    colors: {
+      red: 'Röd',
+      orange: 'Orange',
+      yellow: 'Gul',
+      green: 'Grön',
+      blue: 'Blå',
+      purple: 'Lila',
+      pink: 'Rosa',
+      brown: 'Brun',
+      beige: 'Beige',
+      black: 'Svart',
+      white: 'Vit',
+      grey: 'Grå'
+    },
+    misc: {
+      single_idea: 'En idé',
+      visual_pun: 'Visuell ordvits',
+      humour: 'Humor',
+      playful: 'Lekfull',
+      dramatic: 'Dramatisk',
+      nostalgic: 'Nostalgisk',
+      retro: 'Retro',
+      modernist: 'Modernistisk',
+      psychedelic: 'Psykedelisk',
+      punk_diy: 'Punk & DIY',
+      hand_drawn: 'Handritad',
+      halftone: 'Raster',
+      b_and_w_photo: 'Svartvitt foto',
+      gradient: 'Toning',
+      render_3d: '3D-rendering',
+      cut_out: 'Urklipp',
+      texture: 'Textur',
+      neon_glow: 'Neonsken',
+      full_bleed: 'Utfallande bild',
+      white_space: 'Luft',
+      grid: 'Rutnät',
+      big_date: 'Stort datum',
+      lineup: 'Line-up',
+      face_close_up: 'Närbild på ansikte',
+      eye_contact: 'Ögonkontakt',
+      child: 'Barn',
+      animal: 'Djur',
+      nature: 'Natur',
+      food: 'Mat',
+      architecture: 'Arkitektur',
+      stockholm_landmark: 'Stockholmssymbol',
+      skull: 'Dödskalle',
+      qr_code: 'QR-kod'
+    }
+  },
+
   results: {
     title: 'Topplista',
     heading: ['Hela', 'topplistan'],
@@ -207,7 +319,8 @@ export const sv: Messages = {
       all: 'Alla',
       designers: 'Designers',
       others: 'Icke-designers',
-      disagree: 'Största oenigheterna'
+      disagree: 'Största oenigheterna',
+      insights: 'Insikter'
     },
     viewsLabel: 'Vems röster som visas',
     archived: 'Arkiverad',
@@ -280,6 +393,39 @@ export const sv: Messages = {
       next: 'Fler städer',
       wonThere: (wins: number, matches: number) => `Vann ${num(wins)} av ${num(matches)} där`
     },
+    insights: {
+      title: 'Trender',
+      note: 'Vad de vinnande affischerna har gemensamt, utifrån taggarna vi gett var och en.',
+      untagged: 'Den här samlingens affischer har inte taggats än.',
+      fewVotes: 'För få röster för att se några trender än. Titta tillbaka när fler dueller är avgjorda.',
+      best: { medium: 'Vinnande stil', colors: 'Vinnande färg', category: 'Mest älskade typen' },
+      won: 'av duellerna vunna',
+      sample: (posters: number, matches: number) =>
+        `${num(posters)} ${plural(posters, 'affisch', 'affischer')} · ${num(matches)} ${plural(matches, 'duell', 'dueller')}`,
+      versusTitle: 'Mindre är mer?',
+      lean: { designers: 'Designers gillar', others: 'Icke-designers gillar' },
+      explore: {
+        title: 'Utforska taggarna',
+        note: 'Gruppera affischerna efter en tagg och se hur ofta varje grupp vinner. Öppna en rad för att se affischerna.',
+        lensLabel: 'Gruppera affischer efter',
+        groupLabel: 'Vems röster som räknas',
+        groups: { all: 'Alla', designers: 'Designers', others: 'Icke-designers', compare: 'Jämför' },
+        posters: (n: number) => `${num(n)} ${plural(n, 'affisch', 'affischer')}`,
+        few: 'få affischer, så ta det med en nypa salt',
+        noVotes: 'inga röster än',
+        show: 'Visa affischer',
+        hide: 'Dölj affischer'
+      }
+    },
+    export: {
+      title: 'Hämta datan',
+      note: 'Varje röst och affisch, med taggar, att gräva i själv. Vem som röstade och när är utelämnat.',
+      votes: 'Röster (CSV)',
+      posters: 'Affischer (CSV)',
+      json: 'Allt (JSON)',
+      pending: 'Datan publiceras när samlingen avslutas',
+      soon: 'Datan kommer hit snart'
+    },
     detail: {
       close: 'Stäng',
       previous: 'Föregående affisch',
@@ -300,7 +446,8 @@ export const sv: Messages = {
       more: (n: number) => `och ${num(n)} till`,
       allRankings: '← Hela topplistan',
       noPoster: 'Det finns ingen affisch här.',
-      seeRankings: 'Se topplistan'
+      seeRankings: 'Se topplistan',
+      tags: 'Taggar'
     }
   }
 };

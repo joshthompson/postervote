@@ -33,7 +33,8 @@ type Matchup = [number, number, number, number];
 /** What archives/<slug>/results.json holds (see `results`). */
 export type Archive = {
   version: 1;
-  collection: { slug: string; title: string; openedAt: number; closedAt: number | null };
+  /** `tagline` is missing from archives written before collections had one. */
+  collection: { slug: string; title: string; tagline?: string | null; openedAt: number; closedAt: number | null };
   posters: { _id: Id<'posters'>; title: string; image: string }[];
   removed: Id<'posters'>[];
   live: Record<Segment, number>;
@@ -131,7 +132,7 @@ export const meta = internalQuery({
   args: slugArgs,
   handler: async (ctx, { slug }) => {
     const c = await mustFind(ctx, slug);
-    return { slug: c.slug, title: c.title, openedAt: c.openedAt, closedAt: c.closedAt ?? null };
+    return { slug: c.slug, title: c.title, tagline: c.tagline ?? null, openedAt: c.openedAt, closedAt: c.closedAt ?? null };
   }
 });
 

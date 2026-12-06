@@ -16,7 +16,7 @@
   const collections = useCollections();
   const t = $derived(i18n.t.collections);
   const list = $derived(collections.data);
-  const href = (slug: string) => resolve('/collections/[collection]', { collection: slug });
+  const href = (slug: string) => resolve('/collections/[collection]/[[view=view]]', { collection: slug });
   // Second, first, third from left to right, as on the podium; the first sits in front.
   const fan = (top: { title: string; image: string }[]) =>
     [
@@ -63,6 +63,9 @@
               >{c.title}</a
             >
           </h2>
+          {#if c.tagline}
+            <p class="tagline">{c.tagline}</p>
+          {/if}
           {#if !c.draft}
             <p class="period">{t.period(c.openedAt, c.active ? null : (c.closedAt ?? c.openedAt))}</p>
           {/if}
@@ -210,6 +213,10 @@
   h2 a:focus-visible::after {
     outline: 3px solid var(--accent-2);
     outline-offset: 4px;
+  }
+  .tagline {
+    color: var(--muted);
+    font-style: italic;
   }
   .period {
     font-weight: 700;

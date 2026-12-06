@@ -11,6 +11,8 @@ export type { Archive };
 export type Summary = {
   slug: string;
   title: string;
+  /** Where its posters come from; missing from archives written before collections had one. */
+  tagline?: string;
   openedAt: number;
   closedAt: number | null;
   votes: number;
@@ -68,6 +70,7 @@ export function archiveOf(slug: string): Archive | Error | undefined {
 export const collectionOf = (archive: Archive) => ({
   slug: archive.collection.slug,
   title: archive.collection.title,
+  tagline: archive.collection.tagline ?? null,
   active: false,
   draft: false
 });

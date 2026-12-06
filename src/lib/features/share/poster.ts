@@ -381,19 +381,44 @@ export async function canvasToPdf(canvas: HTMLCanvasElement, paper: Paper, url: 
 /** Where a poster's QR code goes. */
 export type Target = 'vote' | 'rankings';
 
+const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+
+/** The city, month and year a collection is voted in, as far as its title and tagline say. */
+function whenAndWhere(title: string, tagline?: string | null, openedAt?: number) {
+  // "December Vote", with the city in its tagline ("Posters collected during November in
+  // Stockholm") and the year from when it opened (or was drafted, so a January vote drafted in
+  // December is the next year's).
+  const vote = title.match(/^(\p{L}+)\s+vote$/iu);
+  if (vote) {
+    const month = vote[1];
+    const city = tagline?.match(/\bin\s+(.+?)\.?$/u)?.[1] ?? '';
+    if (openedAt === undefined) return { city, month, year: '' };
+    const opened = new Date(openedAt);
+    const index = MONTHS.indexOf(month.toLowerCase());
+    return { city, month, year: String(opened.getFullYear() + (index >= 0 && index < opened.getMonth() ? 1 : 0)) };
+  }
+  // Before that: "Stockholm - October 2026".
+  const old = title.match(/^(.+?)\s*[-–—]\s*(\p{L}+)\s+(\d{4})$/u);
+  if (old) return { city: old[1], month: old[2], year: old[3] };
+  return { city: '', month: '', year: '' };
+}
+
 /**
- * A poster's words for a collection, from its title ("Stockholm - October 2026": the city, the
- * month and the year), for voting or for its rankings.
+ * A poster's words for a collection, from its title and tagline (the city, the month and the
+ * year), for voting or for its rankings.
  */
-export function defaultText(title: string, target: Target): PosterText {
-  const parts = title.match(/^(.+?)\s*[-–—]\s*(\p{L}+)\s+(\d{4})$/u);
-  const [city, month, year] = parts ? parts.slice(1) : [title, '', ''];
+export function defaultText(
+  title: string,
+  target: Target,
+  { tagline, openedAt }: { tagline?: string | null; openedAt?: number } = {}
+): PosterText {
+  const { city, month, year } = whenAndWhere(title, tagline, openedAt);
   const vote = target === 'vote';
   return {
     tag: (month || title).toLowerCase(),
     year,
     title: vote ? 'POSTER VOTE!\nPICK THE *BEST*' : 'POSTER VOTE!\nTHE *RANKINGS*',
-    subtitle: parts ? `${city}\nthrough its posters` : 'through its posters',
+    subtitle: city ? `${city}\nthrough its posters` : 'through its posters',
     left: 'SCAN',
     right: vote ? 'VOTE' : 'LOOK',
     corner: vote ? 'TWO\nPOSTERS\nPICK\nONE' : 'SEE\nTHE\nRANK\nINGS',

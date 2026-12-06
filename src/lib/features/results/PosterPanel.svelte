@@ -9,6 +9,9 @@
   import type { ShareOutcome } from '$lib/features/share/share.svelte';
   import { i18n } from '$lib/i18n/index.svelte';
   import type { Segment } from '$lib/i18n/locales/en';
+  import { valueLabel } from '$lib/features/tags/labels';
+  import { tagsOf } from '$lib/features/tags/tags';
+  import { SWATCHES, type Lens } from '$lib/features/tags/vocabulary';
   import { posterSrc } from '$lib/utils/images';
   import { countryName, flag } from '$lib/utils/places';
   import { pct } from './format';
@@ -20,7 +23,8 @@
   // a close button and `shareHref` (the poster's page) for a share button in the corner, whose
   // shares `onshare` hears. The poster's own page has neither: its title is the page's heading,
   // with `links` under it. While its detail loads, grey rows hold the sections' places; a poster
-  // with no votes (from the group shown) says so instead.
+  // with no votes (from the group shown) says so instead. Its tags, if it has any, sit under its
+  // numbers.
 
   let {
     poster,
@@ -50,6 +54,18 @@
   const t = $derived(i18n.t.results);
   const query = usePosterDetail(() => ({ id: poster._id, segment, collection }));
   const detail = $derived({ data: query.data && hydrate(query.data, posterById) });
+
+  // Its tags in a line: what it is and how it's made, its colours, then the rest.
+  const tags = $derived.by(() => {
+    const p = tagsOf(poster.image);
+    if (!p) return [];
+    const chip = (lens: Lens, value: string) => ({ key: `${lens}:${value}`, label: valueLabel(lens, value), swatch: lens === 'colors' ? SWATCHES[value as keyof typeof SWATCHES] : undefined });
+    return [
+      ...(['medium', 'category', 'type_style', 'density'] as const).map((f) => chip(f, p[f])),
+      ...[...p.primary_colors, ...p.secondary_colors].map((c) => chip('colors', c)),
+      ...p.tags.map((m) => chip('tags', m))
+    ];
+  });
 
   const rate = (r: { wins: number; losses: number }) => (r.wins + r.losses ? r.wins / (r.wins + r.losses) : null);
   // Named before the detail loads, so its placeholder rows can show them.
@@ -100,6 +116,17 @@
         <dd>{poster.matches ? pct(poster.winRate) : '—'}</dd>
       </div>
     </dl>
+
+    {#if tags.length}
+      <section>
+        <h3>{t.detail.tags}</h3>
+        <ul class="tags">
+          {#each tags as tag (tag.key)}
+            <li>{#if tag.swatch}<i style:background={tag.swatch}></i>{/if}{tag.label}</li>
+          {/each}
+        </ul>
+      </section>
+    {/if}
 
     {#if !poster.matches}
       <div class="no-votes">
@@ -250,6 +277,30 @@
   }
   .beside-two {
     margin-right: 98px;
+  }
+  .tags {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tags li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .tags i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 18%, transparent);
   }
   h3 {
     margin: 0 0 10px;

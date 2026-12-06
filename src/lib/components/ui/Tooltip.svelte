@@ -3,18 +3,20 @@
 
   // A small black label that shows beside what it wraps while that's hovered or has keyboard focus.
   // It's only seen, not read out, so give the wrapped element the same text as its name (e.g. an
-  // aria-label) for screen readers. `side` is where it shows: above by default.
+  // aria-label) for screen readers. `side` is where it shows: above by default. `open` shows it
+  // regardless, e.g. for a moment after a tap, as touch screens have no hover.
 
   let {
     text,
     side = 'top',
+    open = false,
     children
-  }: { text: string; side?: 'top' | 'right' | 'bottom' | 'left'; children: Snippet } = $props();
+  }: { text: string; side?: 'top' | 'right' | 'bottom' | 'left'; open?: boolean; children: Snippet } = $props();
 </script>
 
 <span class="tooltip">
   {@render children()}
-  <span class="tip {side}" aria-hidden="true">{text}</span>
+  <span class="tip {side}" class:open aria-hidden="true">{text}</span>
 </span>
 
 <style>
@@ -44,7 +46,8 @@
   }
   /* Global, as what it wraps belongs to the component that passed it in. */
   .tooltip:hover > .tip,
-  .tooltip:has(:global(:focus-visible)) > .tip {
+  .tooltip:has(:global(:focus-visible)) > .tip,
+  .tip.open {
     opacity: 1;
     transform: var(--at);
   }

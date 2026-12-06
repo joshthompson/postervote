@@ -12,6 +12,8 @@ import type * as archive from "../archive.js";
 import type * as bradleyTerry from "../bradleyTerry.js";
 import type * as collections from "../collections.js";
 import type * as crons from "../crons.js";
+import type * as exports from "../exports.js";
+import type * as http from "../http.js";
 import type * as migrations from "../migrations.js";
 import type * as posters from "../posters.js";
 import type * as results from "../results.js";
@@ -31,6 +33,8 @@ declare const fullApi: ApiFromModules<{
   bradleyTerry: typeof bradleyTerry;
   collections: typeof collections;
   crons: typeof crons;
+  exports: typeof exports;
+  http: typeof http;
   migrations: typeof migrations;
   posters: typeof posters;
   results: typeof results;

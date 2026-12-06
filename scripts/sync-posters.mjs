@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Optimise every image in ./posters into ./static/posters/<slug> (as JPEG) and register them in Convex
-// as the posters of the collection in posters/collection.json ({ "slug": "…", "title": "…" }).
+// as the posters of the collection in posters/collection.json ({ "slug": "…", "title": "…", "tagline": "…" }).
 //
 //   pnpm posters:sync        → dev deployment: updates the live collection's posters
 //   pnpm posters:sync:prod   → production deployment (uses CONVEX_DEPLOY_KEY from .env.production)
@@ -142,7 +142,7 @@ const args = [
   'convex',
   'run',
   'posters:sync',
-  JSON.stringify({ collection: { slug: collection.slug, title: collection.title }, posters, draft })
+  JSON.stringify({ collection: { slug: collection.slug, title: collection.title, tagline: collection.tagline }, posters, draft })
 ];
 if (prod) args.push('--prod');
 let stdout;

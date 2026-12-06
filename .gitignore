@@ -17,3 +17,9 @@ node_modules
 
 # Winner videos rendered by `pnpm video`
 /videos
+
+# Collections prepared outside posters/ (pnpm collections draft --dir): the photos and crops are
+# local like posters/'s; their collection.json and titles.json are kept
+/Stockholm - */*
+!/Stockholm - */collection.json
+!/Stockholm - */titles.json

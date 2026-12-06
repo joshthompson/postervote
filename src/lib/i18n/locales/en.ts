@@ -1,3 +1,5 @@
+import type { Color, Facet, FacetValue, MiscTag } from '$lib/features/tags/vocabulary';
+
 // English UI text. ru.ts and sv.ts must match this shape (it's typed against it).
 // Functions take raw numbers and format them for the language themselves.
 // Arrays are text split around an element (a link or <code>) that the page puts between them.
@@ -215,6 +217,119 @@ export const en = {
     loadError: (message: string) => `Couldn’t load the collections: ${message}`
   },
 
+  // Poster tags (see src/lib/features/tags/vocabulary.ts): what each facet is called, and its values.
+  tags: {
+    facets: {
+      medium: 'Style',
+      category: 'Kind',
+      colors: 'Main colour',
+      density: 'How busy',
+      type_style: 'Lettering',
+      image_subject: 'Subject',
+      text_amount: 'Amount of text',
+      tone: 'Background',
+      palette: 'Colours used',
+      saturation: 'Saturation',
+      issuer: 'Made for',
+      language: 'Language',
+      tags: 'Details'
+    } satisfies Record<Facet | 'colors' | 'tags', string>,
+    values: {
+      medium: { text: 'Text', graphic: 'Graphic', photo: 'Photo', illustration: 'Illustration', collage: 'Collage' },
+      category: {
+        concert: 'Concert',
+        club_night: 'Club night',
+        festival: 'Festival',
+        release: 'New release',
+        event: 'Event',
+        film: 'Film',
+        film_festival: 'Film festival',
+        television: 'Television',
+        theatre: 'Theatre',
+        opera_dance: 'Opera & dance',
+        comedy: 'Comedy',
+        exhibition: 'Museum & exhibition',
+        fair_market: 'Fair & market',
+        venue_programme: 'Venue programme',
+        campaign: 'Campaign',
+        commercial: 'Shop & brand'
+      },
+      density: { minimal: 'Minimal', balanced: 'Balanced', busy: 'Busy' },
+      type_style: {
+        clean_sans: 'Clean sans',
+        bold_condensed: 'Big & bold',
+        classic_serif: 'Classic serif',
+        decorative: 'Decorative',
+        handwritten: 'Handwritten',
+        experimental: 'Experimental'
+      },
+      image_subject: {
+        portrait: 'Portrait',
+        group: 'Group',
+        figure: 'Figure',
+        object: 'Object',
+        place: 'Place',
+        abstract: 'Abstract',
+        none: 'No image'
+      },
+      text_amount: { headline: 'Just a headline', headline_details: 'Headline & details', listing: 'Listing' },
+      tone: { light: 'Light', mid: 'Mid', dark: 'Dark' },
+      palette: { mono: 'One colour', duotone: 'Two colours', limited: 'A few colours', full: 'Full colour' },
+      saturation: { muted: 'Muted', vivid: 'Vivid' },
+      issuer: { promoter: 'Promoter', independent: 'Independent', institution: 'Institution', brand: 'Brand' },
+      language: { swedish: 'Swedish', english: 'English', mixed: 'Mixed' }
+    } satisfies { [F in Facet]: Record<FacetValue<F>, string> },
+    colors: {
+      red: 'Red',
+      orange: 'Orange',
+      yellow: 'Yellow',
+      green: 'Green',
+      blue: 'Blue',
+      purple: 'Purple',
+      pink: 'Pink',
+      brown: 'Brown',
+      beige: 'Beige',
+      black: 'Black',
+      white: 'White',
+      grey: 'Grey'
+    } satisfies Record<Color, string>,
+    misc: {
+      single_idea: 'One idea',
+      visual_pun: 'Visual pun',
+      humour: 'Humour',
+      playful: 'Playful',
+      dramatic: 'Dramatic',
+      nostalgic: 'Nostalgic',
+      retro: 'Retro',
+      modernist: 'Modernist',
+      psychedelic: 'Psychedelic',
+      punk_diy: 'Punk & DIY',
+      hand_drawn: 'Hand-drawn',
+      halftone: 'Halftone',
+      b_and_w_photo: 'Black & white photo',
+      gradient: 'Gradient',
+      render_3d: '3D render',
+      cut_out: 'Cut-out',
+      texture: 'Texture',
+      neon_glow: 'Neon glow',
+      full_bleed: 'Full bleed',
+      white_space: 'White space',
+      grid: 'Grid',
+      big_date: 'Big date',
+      lineup: 'Line-up',
+      face_close_up: 'Face close-up',
+      eye_contact: 'Eye contact',
+      child: 'Child',
+      animal: 'Animal',
+      nature: 'Nature',
+      food: 'Food',
+      architecture: 'Architecture',
+      stockholm_landmark: 'Stockholm landmark',
+      skull: 'Skull',
+      qr_code: 'QR code'
+    } satisfies Record<MiscTag, string>
+  },
+
   results: {
     title: 'Rankings',
     // The big two-word heading.
@@ -223,7 +338,8 @@ export const en = {
       all: 'Everyone',
       designers: 'Designers',
       others: 'Non-designers',
-      disagree: 'Biggest disagreements'
+      disagree: 'Biggest disagreements',
+      insights: 'Insights'
     },
     viewsLabel: 'Whose votes to show',
     archived: 'Archived',
@@ -294,6 +410,39 @@ export const en = {
       next: 'More cities',
       wonThere: (wins: number, matches: number) => `Won ${num(wins)} of ${num(matches)} there`
     },
+    insights: {
+      title: 'Trends',
+      note: 'What the winning posters have in common, from the tags we gave each one.',
+      untagged: 'This collection’s posters haven’t been tagged yet.',
+      fewVotes: 'Not enough votes to spot trends yet. Check back once more head-to-heads are in.',
+      best: { medium: 'Winning style', colors: 'Winning colour', category: 'Most-loved kind' },
+      won: 'of match-ups won',
+      sample: (posters: number, matches: number) =>
+        `${num(posters)} poster${s(posters)} · ${num(matches)} match-up${s(matches)}`,
+      versusTitle: 'Less is more?',
+      lean: { designers: 'Designers go for', others: 'Non-designers go for' },
+      explore: {
+        title: 'Explore the tags',
+        note: 'Group the posters by a tag and see how often each group wins. Open a row for its posters.',
+        lensLabel: 'Group posters by',
+        groupLabel: 'Whose votes to count',
+        groups: { all: 'Everyone', designers: 'Designers', others: 'Non-designers', compare: 'Compare' },
+        posters: (n: number) => `${num(n)} poster${s(n)}`,
+        few: 'few posters, so take it lightly',
+        noVotes: 'no votes yet',
+        show: 'Show posters',
+        hide: 'Hide posters'
+      }
+    },
+    export: {
+      title: 'Get the data',
+      note: 'Every vote and poster, with its tags, to dig into yourself. Who voted and when are left out.',
+      votes: 'Votes (CSV)',
+      posters: 'Posters (CSV)',
+      json: 'Everything (JSON)',
+      pending: 'The data is published when this collection ends',
+      soon: 'The data will be here soon'
+    },
     detail: {
       close: 'Close',
       previous: 'Previous poster',
@@ -315,7 +464,8 @@ export const en = {
       // On the poster's own page.
       allRankings: '← All rankings',
       noPoster: 'There’s no poster here.',
-      seeRankings: 'See the rankings'
+      seeRankings: 'See the rankings',
+      tags: 'Tags'
     }
   }
 };

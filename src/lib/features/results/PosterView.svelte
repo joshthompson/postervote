@@ -43,7 +43,7 @@
       : undefined
   );
   const rankings = $derived(
-    collection?.active === false ? resolve('/collections/[collection]', { collection: slug }) : resolve('/results')
+    collection?.active === false ? resolve('/collections/[collection]/[[view=view]]', { collection: slug }) : resolve('/results')
   );
 </script>
 

@@ -70,7 +70,7 @@ export const all = query({
  */
 export const sync = internalMutation({
   args: {
-    collection: v.object({ slug: v.string(), title: v.string() }),
+    collection: v.object({ slug: v.string(), title: v.string(), tagline: v.optional(v.string()) }),
     posters: v.array(v.object({ key: v.string(), title: v.string(), image: v.string() })),
     draft: v.optional(v.boolean())
   },
@@ -97,8 +97,8 @@ export const sync = internalMutation({
         openedAt: now,
         postersUpdatedAt: now
       }));
-    if (existingCollection && existingCollection.title !== collection.title) {
-      await ctx.db.patch(collectionId, { title: collection.title });
+    if (existingCollection && (existingCollection.title !== collection.title || existingCollection.tagline !== collection.tagline)) {
+      await ctx.db.patch(collectionId, { title: collection.title, tagline: collection.tagline });
     }
 
     const keys = new Set(posters.map((p) => p.key));

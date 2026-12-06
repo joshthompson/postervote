@@ -49,7 +49,7 @@
 
   // The words are the collection's defaults with any changes on top. Picking another collection, or
   // where the code goes, starts them over.
-  const defaults = $derived(defaultText(title, target));
+  const defaults = $derived(defaultText(title, target, { tagline: collection?.tagline, openedAt: collection?.openedAt }));
   let edits = $state<Partial<PosterText>>(
     Object.fromEntries(TEXT_KEYS.flatMap((key) => (query.has(key) ? [[key, query.get(key)!]] : [])))
   );

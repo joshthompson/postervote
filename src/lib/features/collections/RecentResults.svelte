@@ -24,7 +24,7 @@
 <a
   class="recent"
   style="animation-delay: {delay}s"
-  href={resolve('/collections/[collection]', { collection: recent.slug })}
+  href={resolve('/collections/[collection]/[[view=view]]', { collection: recent.slug })}
   onclick={() =>
     track('nav_link_clicked', { destination: 'collection', placement: 'vote_intro', collection: recent.slug })}
 >
