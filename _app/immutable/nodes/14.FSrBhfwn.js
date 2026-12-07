@@ -1,1 +1,0 @@
-import{bt as e}from"../chunks/C3732yRE.js";import{f as t}from"../chunks/3liKtY5_.js";import"../chunks/xihTtKlq.js";import"../chunks/KlusJRKC.js";import{i as n}from"../chunks/CdpeEMvR.js";function r(e,n){throw new t(e,n.toString())}var i=e({load:()=>a,prerender:()=>!1}),a=({params:e})=>{r(308,n(`all`,e.collection))};function o(e){}export{o as component,i as universal};
