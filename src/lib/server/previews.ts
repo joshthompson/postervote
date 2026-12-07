@@ -47,6 +47,10 @@ async function fetchPreviews() {
 export const posterEntries = async () =>
   [...(await load()).values()].map(({ collection, name }) => ({ collection, name }));
 
+/** Each collection's title, by slug: the archived ones and the ones in Convex that aren't drafts. */
+export const collectionTitles = async () =>
+  new Map([...(await load()).values()].map(({ collection, collectionTitle }) => [collection, collectionTitle]));
+
 /** The preview for a poster's page, if the poster was in Convex when the build started. */
 export const posterPreview = async (collection = '', name = '') => (await load()).get(`${collection}/${name}`);
 
@@ -71,6 +75,14 @@ export async function withPreview(html: string, pathname: string, p: Preview) {
     'twitter:title': p.title,
     'twitter:image': image
   });
+}
+
+/** A prerendered page with app.html's preview image swapped for one drawn for it (from lib/server/og.ts). */
+export function withSiteImage(html: string, image: { path: string; alt: string }) {
+  const site = html.match(/<meta property="og:url" content="([^"]*)"/)?.[1];
+  if (!site) return html;
+  const url = new URL(image.path, site).href;
+  return setMeta(html, { 'og:image': url, 'og:image:alt': image.alt, 'twitter:image': url });
 }
 
 /** Sets the content of app.html's <meta> tags by property or name; null removes the tag. */

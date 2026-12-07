@@ -14,13 +14,14 @@
     <title>Poster Vote</title>
     <meta name="description" content="Two posters, one vote. Pick your favourite and see if the crowd agrees." />
 
-    <!-- Link previews. Crawlers need absolute URLs; update these if the site moves. -->
+    <!-- Link previews. Crawlers need absolute URLs; update these if the site moves. The build swaps
+         og:image and twitter:image for the image drawn in each page's colours (src/lib/server/og.ts). -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Poster Vote" />
     <meta property="og:title" content="Poster Vote!" />
     <meta property="og:description" content="Two posters, one vote. Pick your favourite and see if the crowd agrees." />
     <meta property="og:url" content="https://postervote.com/" />
-    <meta property="og:image" content="https://postervote.com/og-image.png" />
+    <meta property="og:image" content="https://postervote.com/og/drawn-by-the-build.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="2400" />
     <meta property="og:image:height" content="1260" />
@@ -28,7 +29,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Poster Vote!" />
     <meta name="twitter:description" content="Two posters, one vote. Pick your favourite and see if the crowd agrees." />
-    <meta name="twitter:image" content="https://postervote.com/og-image.png" />
+    <meta name="twitter:image" content="https://postervote.com/og/drawn-by-the-build.png" />
     %sveltekit.head%
   </head>
   <body data-sveltekit-preload-data="hover">

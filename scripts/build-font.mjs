@@ -57,66 +57,9 @@ const LICENSE =
   `through ${SITE} for a commercial licence.`;
 const LICENSE_URL = 'https://creativecommons.org/licenses/by-nc/4.0/';
 
-// Characters that URLs, macOS or Windows won't take in a filename.
-const NAMED = {
-  percent: '%',
-  question: '?',
-  exclamation: '!',
-  hash: '#',
-  dot: '.',
-  period: '.',
-  comma: ',',
-  slash: '/',
-  backslash: '\\',
-  colon: ':',
-  asterisk: '*',
-  quote: '"',
-  quote_double: '"',
-  quote_double_open: '“',
-  quote_double_close: '”',
-  apostrophe: "'",
-  quote_single_open: '‘',
-  quote_single_close: '’',
-  lt: '<',
-  gt: '>',
-  pipe: '|',
-  ampersand: '&',
-  at: '@',
-  semi_colon: ';',
-  underscore: '_',
-  slash_forward: '/',
-  slash_backwards: '\\',
-  paren_left: '(',
-  paren_right: ')',
-  bracket_left: '[',
-  bracket_right: ']',
-  brace_left: '{',
-  brace_right: '}',
-  dash_hyphen: '-',
-  dash_en: '–',
-  dash_em: '—',
-  plus: '+',
-  minus: '−',
-  equals: '=',
-  not_equals: '≠',
-  less_than: '<',
-  greater_than: '>',
-  less_than_or_equal_to: '≤',
-  greater_than_or_equal_to: '≥',
-  arrow_left: '←',
-  arrow_right: '→',
-  arrow_up: '↑',
-  arrow_down: '↓',
-  return: '↵',
-  triangle_left: '◀',
-  triangle_right: '▶',
-  star: '★',
-  bullet: '·',
-  ellipsis: '…',
-  cross: '×',
-  backtick: '`',
-  forwardtick: '´'
-};
+// Characters that URLs, macOS or Windows won't take in a filename, by drawing name. lib/server/og.ts
+// reads it too.
+const NAMED = JSON.parse(await fs.readFile(path.join(SRC, 'names.json'), 'utf8'));
 
 // Characters typed together that the font draws as one, with the character whose drawing it uses.
 // They're standard ligatures (`liga`), which browsers, Figma and most apps apply by default.

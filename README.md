@@ -114,7 +114,9 @@ Every allowed value is in `src/lib/features/tags/vocabulary.ts`, and each has a 
 
 Each collection can have its own palette, in `src/lib/features/collections/palettes.ts`, keyed by slug: the background (`paper`), text (`ink`, `muted`), accents (`accent`, `accentSoft`, `accent2`) and the polka dots' colours. A collection without one has the first collection's pinks and yellows. Components only use the tokens in `src/lib/styles/tokens.css` (`var(--accent)`, or `color-mix(in srgb, var(--accent) 50%, transparent)` for a see-through one), never colours of their own, so a palette changes everything.
 
-A collection's own pages (its rankings, its posters' pages) are in its palette, and every other page is in the live collection's (`CollectionTheme.svelte`). Changing palette fades from one to the other, and each polka dot takes the new colours as it next comes back. The winner video is in its collection's palette, and its "Up next" in the next collection's.
+A collection's own pages (its rankings, its posters' pages) are in its palette, and every other page is in the live collection's (`CollectionTheme.svelte`).
+
+Link previews follow the same rule. The build draws a preview image for every collection that's archived or in Convex (not drafts, whose names stay out of the built site): "Poster Vote!" with the collection's name under it on the polka dots, in its colours, from the same dot and letter drawings as the site (`src/lib/server/og.ts`), into `/og/<fingerprint>.png`. A collection's pages preview with its own, and every other page with the live collection's, which the build asks Convex for. So the deploy after `pnpm collections publish` changes the previews too. Each image is named after a fingerprint of its bytes, so apps that cache previews by address (WhatsApp, Slack, iMessage, Facebook) fetch the new one once they read the page again, which some only do days later. A name with a character Remi Pop doesn't draw is left off its image, with a warning. If the build can't reach Convex, the other pages preview with no name, in the first collection's colours. A poster's page still previews with the poster.
 
 ## Pixel letters
 
